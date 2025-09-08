@@ -7,10 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Earthy Craft -->
-    <!-- Application Structure Plan: Se ha diseñado una SPA tipo "Centro de Misión" o dashboard interactivo. La estructura abandona el formato lineal del documento para ofrecer una experiencia de usuario no lineal, centrada en la exploración. Consta de un encabezado con el título de la misión, una barra de navegación fija para un acceso rápido a las secciones clave (La Misión, Fases, Evaluación, Recursos), y secciones modulares interactivas. Se eligió esta estructura porque transforma la información del proyecto en una aventura gamificada, permitiendo a los alumnos consultar rápidamente las reglas, el progreso y las recompensas, lo que aumenta la motivación y la claridad. -->
-    <!-- Visualization & Content Choices: 1. Fases del Proyecto -> Pestañas interactivas con JS. Objetivo: Organizar. Justificación: Segmenta el proceso en pasos manejables, creando una sensación de progresión y evitando la sobrecarga de información. 2. Ponderación de Evaluación -> Gráfico de Anillo (Doughnut Chart) con Chart.js. Objetivo: Informar/Comparar. Justificación: Visualiza de forma instantánea el peso de cada componente en la nota final, siendo mucho más efectivo que una tabla. 3. Insignias de Gamificación -> Cuadrícula con tooltips interactivos al pasar el ratón. Objetivo: Motivar/Informar. Justificación: Convierte los criterios de excelencia en logros coleccionables y tangibles, fomentando la implicación. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- Paleta de colores: Earthy Craft -->
+    <!-- Plan de la estructura de la aplicación: Se ha diseñado una SPA tipo "Centro de Misión" o dashboard interactivo. La estructura abandona el formato lineal del documento para ofrecer una experiencia de usuario no lineal, centrada en la exploración. Consta de un encabezado con el título de la misión, una barra de navegación fija para un acceso rápido a las secciones clave (La Misión, Fases, Evaluación, Recursos), y secciones modulares interactivas. Se eligió esta estructura porque transforma la información del proyecto en una aventura gamificada, permitiendo a los alumnos consultar rápidamente las reglas, el progreso y las recompensas, lo que aumenta la motivación y la claridad. -->
+    <!-- Visualización y elección de contenido: 1. Fases del Proyecto -> Pestañas interactivas con JS. Objetivo: Organizar. Justificación: Segmenta el proceso en pasos manejables, creando una sensación de progresión y evitando la sobrecarga de información. 2. Ponderación de Evaluación -> Gráfico de Anillo (Doughnut Chart) con Chart.js. Objetivo: Informar/Comparar. Justificación: Visualiza de forma instantánea el peso de cada componente en la nota final, siendo mucho más efectivo que una tabla. 3. Insignias de Gamificación -> Cuadrícula con tooltips interactivos al pasar el ratón. Objetivo: Motivar/Información. Justificación: Convierte los criterios de excelencia en logros coleccionables y tangibles, fomentando la implicación. 4. Hitos de Misión -> Lista colapsable (acordeón) con JS. Objetivo: Seguir/Lograr. Justificación: Detalla los objetivos de cada fase sin saturar la vista, permitiendo a los usuarios expandir solo la información que necesitan. -->
     <style>
         body { font-family: 'Inter', sans-serif; }
         h1, h2, h3 { font-family: 'Press Start 2P', cursive; }
@@ -24,6 +23,19 @@
         .has-tooltip:hover .tooltip {
             visibility: visible;
             opacity: 1;
+        }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .accordion-content.open { max-height: 500px; transition: max-height 0.5s ease-in; }
+        .badge-icon {
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+        .badge-icon.completed {
+            filter: grayscale(0%);
+            opacity: 1;
+            transform: scale(1.2);
         }
     </style>
 </head>
@@ -42,6 +54,7 @@
                 <a href="#mision" class="text-stone-600 hover:text-emerald-600 font-semibold transition">La Misión</a>
                 <a href="#fases" class="text-stone-600 hover:text-emerald-600 font-semibold transition">Fases</a>
                 <a href="#evaluacion" class="text-stone-600 hover:text-emerald-600 font-semibold transition">Evaluación</a>
+                <a href="#clasificacion" class="text-stone-600 hover:text-emerald-600 font-semibold transition">Tablón</a>
                 <a href="#recursos" class="text-stone-600 hover:text-emerald-600 font-semibold transition">Recursos</a>
             </div>
         </div>
@@ -63,7 +76,7 @@
                     <button data-tab="fase1" class="tab-button flex-1 py-3 px-4 text-sm md:text-base font-semibold border-b-4 transition tab-active">Nivel 1: Conceptualización</button>
                     <button data-tab="fase2" class="tab-button flex-1 py-3 px-4 text-sm md:text-base font-semibold border-b-4 transition tab-inactive">Nivel 2: Diseño Técnico</button>
                     <button data-tab="fase3" class="tab-button flex-1 py-3 px-4 text-sm md:text-base font-semibold border-b-4 transition tab-inactive">Nivel 3: Construcción</button>
-                    <button data-tab="fase4" class="tab-button flex-1 py-3 px-4 text-sm md:text-base font-semibold border-b-4 transition tab-inactive">Nivel 4: Documentación</button>
+                    <button data-tab="fase4" class="tab-button flex-1 py-3 px-4 text-sm md:text-base font-b4 transition tab-inactive">Nivel 4: Documentación</button>
                 </div>
                 <div id="tab-content" class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
                     <div id="fase1" class="tab-pane active">
@@ -127,20 +140,77 @@
                         <div class="relative has-tooltip flex flex-col items-center">
                             <div class="text-5xl mb-2">🌲</div>
                             <span class="font-semibold text-sm">Maestro del Terreno</span>
-                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">La mejor integración de la construcción en el bioma de Taiga.</div>
+                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Mejor integración de la construcción en el bioma de Taiga.</div>
                         </div>
                         <div class="relative has-tooltip flex flex-col items-center">
                             <div class="text-5xl mb-2">⚙️</div>
                             <span class="font-semibold text-sm">Ingeniero Eficiente</span>
-                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Diseño funcional y optimizado con el menor número de bloques.</div>
+                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Diseño funcional con menor número de bloques.</div>
                         </div>
                         <div class="relative has-tooltip flex flex-col items-center">
                             <div class="text-5xl mb-2">📣</div>
                             <span class="font-semibold text-sm">Comunicador Experto</span>
-                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">La exposición final más clara, profesional y convincente.</div>
+                            <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Exposición final más clara, profesional y convincente.</div>
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="mt-8 bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-xl text-center font-bold text-stone-700 mb-6">Hitos y Logros</h3>
+                <p class="text-center text-stone-600 mb-6">Sigue estos hitos para asegurar tu camino hacia el éxito y desbloquear recompensas en cada fase.</p>
+                <div class="space-y-4 max-w-3xl mx-auto">
+                    <div class="accordion-item border border-gray-300 rounded-lg overflow-hidden">
+                        <button class="accordion-header w-full flex justify-between items-center py-4 px-6 bg-stone-50 hover:bg-stone-100 transition">
+                            <span class="font-bold text-stone-700">Hitos de la Misión</span>
+                            <span class="text-xl transform transition-transform duration-300">▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <ul class="p-6 space-y-2 text-stone-600">
+                                <li>✅ Presentación del concepto (100 XP)</li>
+                                <li>✅ Planos acotados (300 XP)</li>
+                                <li>✅ Construcción (500 XP)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clasificacion" class="mb-16 scroll-mt-20">
+            <h2 class="text-2xl md:text-3xl text-center mb-8 text-emerald-700">Tablón de la Misión</h2>
+            <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-lg shadow-lg overflow-x-auto">
+                <p class="text-center text-stone-600 mb-6">Haz clic en los iconos para marcar el progreso de los alumnos.</p>
+                <table class="w-full text-left table-auto border-collapse">
+                    <thead>
+                        <tr class="bg-stone-200">
+                            <th class="py-3 px-4 border-b border-gray-300">Nombre</th>
+                            <th class="py-3 px-4 border-b border-gray-300 text-center">Hitos</th>
+                            <th class="py-3 px-4 border-b border-gray-300 text-center has-tooltip">
+                                <div class="relative inline-block">Precisión Métrica
+                                    <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Planos sin errores de acotación.</div>
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-b border-gray-300 text-center has-tooltip">
+                                <div class="relative inline-block">Maestro del Terreno
+                                    <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Mejor integración de la construcción en el bioma de Taiga.</div>
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-b border-gray-300 text-center has-tooltip">
+                                <div class="relative inline-block">Ingeniero Eficiente
+                                    <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Diseño funcional con menor número de bloques.</div>
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-b border-gray-300 text-center has-tooltip">
+                                <div class="relative inline-block">Comunicador Experto
+                                    <div class="tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-2 px-3">Exposición final más clara, profesional y convincente.</div>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- Student data will be dynamically populated here -->
+                    </tbody>
+                </table>
             </div>
         </section>
 
@@ -170,7 +240,7 @@
 
     <footer class="bg-stone-800 text-white mt-16 py-6">
         <div class="container mx-auto px-6 text-center text-stone-400">
-            <p>Proyecto de Dibujo Técnico I |1º Bachilletato | Curso 2024-2025</p>
+            <p>Proyecto de Dibujo Técnico I | Curso 2024-2025</p>
         </div>
     </footer>
 
@@ -265,6 +335,119 @@
                     },
                     cutout: '50%'
                 }
+            });
+
+            // Accordion functionality for Milestones
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('span:last-child');
+                    
+                    const isOpen = content.classList.contains('open');
+
+                    // Close all other accordions
+                    document.querySelectorAll('.accordion-content').forEach(item => {
+                        item.classList.remove('open');
+                        item.previousElementSibling.querySelector('span:last-child').classList.remove('rotate-180');
+                    });
+                    
+                    // Toggle the clicked one
+                    if (!isOpen) {
+                        content.classList.add('open');
+                        icon.classList.add('rotate-180');
+                    }
+                });
+            });
+
+            // Leaderboard functionality
+            const studentNames = [
+                'Juan Pérez', 'María Rodríguez', 'Antonio García', 'Sofía Vargas', 'David López',
+                'Isabel Fernández', 'Pablo Ruiz', 'Carmen Gómez', 'Francisco Molina', 'Lucía Jiménez',
+                'Daniel Navarro', 'Ana Torres', 'Pedro Castro', 'Elena Sanz', 'José Ortega',
+                'Marta Gil', 'Javier Ramos', 'Laura Morales', 'Jorge Domínguez', 'Paula Nieto'
+            ];
+
+            const leaderboardBody = document.getElementById('leaderboard-body');
+            
+            // Map of milestones to their descriptions and icons
+            const milestonesMap = {
+                'Presentación': { desc: 'Hito: Entrega del boceto inicial y el concepto.', icon: '📄' },
+                'Planos': { desc: 'Hito: Entrega de los planos técnicos.', icon: '📐' },
+                'Construcción': { desc: 'Hito: Entrega de la construcción final en Minecraft.', icon: '🧱' }
+            };
+
+            // Map of badges to their descriptions and icons
+            const badgesMap = {
+                'Precisión Métrica': { desc: 'Planos sin errores de acotación. ¡La medida perfecta!', icon: '📏' },
+                'Maestro del Terreno': { desc: 'Mejor integración de la construcción en el bioma de Taiga.', icon: '🌲' },
+                'Ingeniero Eficiente': { desc: 'Diseño funcional con menor número de bloques.', icon: '⚙️' },
+                'Comunicador Experto': { desc: 'Exposición final más clara, profesional y convincente.', icon: '📣' }
+            };
+            
+            studentNames.forEach((name, index) => {
+                const row = document.createElement('tr');
+                row.classList.add('hover:bg-gray-50', 'transition-colors', 'border-b', 'border-gray-200');
+
+                // Name cell
+                const nameCell = document.createElement('td');
+                nameCell.classList.add('py-4', 'px-4', 'font-semibold');
+                nameCell.textContent = name;
+                row.appendChild(nameCell);
+
+                // Milestones cell (single cell with multiple icons)
+                const milestonesCell = document.createElement('td');
+                milestonesCell.classList.add('py-4', 'px-4');
+                const milestonesContainer = document.createElement('div');
+                milestonesContainer.classList.add('flex', 'justify-center', 'space-x-4');
+                Object.values(milestonesMap).forEach(milestone => {
+                    const iconContainer = document.createElement('div');
+                    iconContainer.classList.add('relative', 'has-tooltip', 'cursor-pointer');
+                    
+                    const icon = document.createElement('span');
+                    icon.textContent = milestone.icon;
+                    icon.classList.add('text-2xl', 'opacity-30', 'transition-opacity');
+                    icon.addEventListener('click', () => {
+                        icon.classList.toggle('opacity-30');
+                        icon.classList.toggle('opacity-100');
+                    });
+
+                    const tooltip = document.createElement('span');
+                    tooltip.classList.add('text-xs', 'absolute', 'bottom-full', 'mb-2', 'w-32', 'bg-stone-800', 'text-white', 'rounded', 'py-1', 'px-2', 'tooltip');
+                    tooltip.textContent = milestone.desc;
+
+                    iconContainer.appendChild(icon);
+                    iconContainer.appendChild(tooltip);
+                    milestonesContainer.appendChild(iconContainer);
+                });
+                milestonesCell.appendChild(milestonesContainer);
+                row.appendChild(milestonesCell);
+
+                // Individual cells for each badge
+                Object.values(badgesMap).forEach(badge => {
+                    const badgeCell = document.createElement('td');
+                    badgeCell.classList.add('py-4', 'px-4', 'text-center');
+                    const badgeContainer = document.createElement('div');
+                    badgeContainer.classList.add('relative', 'has-tooltip', 'inline-block');
+
+                    const icon = document.createElement('span');
+                    icon.textContent = badge.icon;
+                    icon.classList.add('text-3xl', 'badge-icon');
+                    icon.addEventListener('click', () => {
+                        icon.classList.toggle('completed');
+                    });
+
+                    const tooltip = document.createElement('span');
+                    tooltip.classList.add('text-xs', 'absolute', 'bottom-full', 'mb-2', 'w-32', 'bg-stone-800', 'text-white', 'rounded', 'py-1', 'px-2', 'tooltip');
+                    tooltip.textContent = badge.desc;
+
+                    badgeContainer.appendChild(icon);
+                    badgeContainer.appendChild(tooltip);
+                    badgeCell.appendChild(badgeContainer);
+                    row.appendChild(badgeCell);
+                });
+
+                leaderboardBody.appendChild(row);
             });
         });
     </script>
